@@ -164,6 +164,26 @@ export const T = {
     ],
   },
 
+  segnalazioni: {
+    label: 'Segnalazioni', sing: 'segnalazione', icon: '🐞',
+    hint: 'Segnala qui un malfunzionamento dell\'app: cosa stavi facendo, cosa ti aspettavi e cosa è successo. Se puoi, allega uno screenshot.',
+    title: (r) => r.titolo,
+    card: (r) => ({ t: r.titolo, s: [r.sezione, r.creato_da].filter(Boolean).join(' · '), r: (r.creato_il || '').slice(0, 10).split('-').reverse().join('/'), b: [r.stato, r.gravita === 'Blocca il lavoro' ? 'bloccante' : null], done: r.stato === 'Risolta' }),
+    sort: (a, b) => (a.stato === 'Risolta') - (b.stato === 'Risolta') || (b.creato_il || '').localeCompare(a.creato_il || ''),
+    filters: ['stato', 'sezione', 'gravita'],
+    defaults: () => ({ stato: 'Aperta', gravita: 'Fastidioso', dispositivo: (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone/iPad' : /Android/.test(navigator.userAgent) ? 'Android' : /Mac/.test(navigator.userAgent) ? 'Mac' : /Windows/.test(navigator.userAgent) ? 'Windows' : 'Altro') + ' · ' + (/Edg\//.test(navigator.userAgent) ? 'Edge' : /Chrome\//.test(navigator.userAgent) ? 'Chrome' : /Safari\//.test(navigator.userAgent) ? 'Safari' : /Firefox\//.test(navigator.userAgent) ? 'Firefox' : 'browser') }),
+    fields: [
+      { k: 'titolo', l: 'Cosa non funziona (in breve)', t: 'text', req: 1 },
+      { k: 'sezione', l: 'Dove', t: 'sel', o: ['Home', 'Attività', 'Cose da fare', 'Calendario', 'Promemoria', 'Programmi e obiettivi', 'Clan / Noviziato / Partenti', 'Ragazzi', 'Servizi e punti della strada', 'Carta di clan', 'Campi e ospitalità', 'Spese e incassi', 'Bilancio e foglio CASSA', 'Formazione', 'Accesso / profilo', 'Altro'] },
+      { k: 'descrizione', l: 'Cosa stavi facendo e cosa è successo', t: 'area', req: 1 },
+      { k: 'gravita', l: 'Quanto è grave', t: 'sel', o: ['Blocca il lavoro', 'Fastidioso', 'Piccolezza / idea'] },
+      { k: 'dispositivo', l: 'Dispositivo e browser', t: 'text' },
+      { k: 'screenshot', l: 'Screenshot o foto', t: 'file', folder: 'Segnalazioni' },
+      { k: 'stato', l: 'Stato', t: 'sel', o: ['Aperta', 'In lavorazione', 'Risolta', 'Non si riproduce'] },
+      { k: 'risposta', l: 'Risposta / soluzione', t: 'area' },
+    ],
+  },
+
   todo: {
     label: 'Cose da fare', sing: 'compito', icon: '✅', year: 1,
     title: (r) => r.titolo,

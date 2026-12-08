@@ -9,7 +9,7 @@ export const MENU = [
   ['Campi e ospitalità', [['#/t/campi', '⛺', 'Campi e route'], ['#/t/strutture', '🏠', 'Ospitalità']]],
   ['Cassa', [['#/t/movimenti', '💶', 'Spese e incassi'], ['#/bilancio', '📊', 'Bilancio']]],
   ['Formazione', [['#/formazione', '📚', 'Formazione capi']]],
-  ['Gestione', [['#/t/anni', '📅', 'Anni scout'], ['#/t/capi', '🧭', 'Capi'], ['#/t/causali', '🏷️', 'Causali di bilancio'], ['#/t/tipi_evento', '🧩', 'Tipi di appuntamento'], ['#/t/documenti', '🔗', 'Link e documenti'], ['#/impostazioni', '⚙️', 'Impostazioni']]],
+  ['Gestione', [['#/t/anni', '📅', 'Anni scout'], ['#/t/capi', '🧭', 'Capi'], ['#/t/causali', '🏷️', 'Causali di bilancio'], ['#/t/tipi_evento', '🧩', 'Tipi di appuntamento'], ['#/t/documenti', '🔗', 'Link e documenti'], ['#/impostazioni', '⚙️', 'Impostazioni'], ['#/t/segnalazioni', '🐞', 'Segnala un problema']]],
 ];
 
 // ---- Agganci ----
