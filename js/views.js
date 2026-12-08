@@ -97,6 +97,12 @@ function docLink(d) {
   return h('div', { class: 'rel-row' }, main, edit);
 }
 const docsOf = (sez, unita) => all('documenti').filter((d) => (!sez || d.sezione === sez) && (!unita || (d.unita || []).includes(unita)));
+// Cassa di partenza letta dal foglio CASSA del Drive (solo per l'anno a cui si riferisce quel foglio)
+const partenza = () => (S.cassa && !S.cassa.errore && S.cassa.anno === S.anno ? Number(S.cassa.partenza) || 0 : null);
+const cassaStats = (tot) => { const p = partenza(); return h('div', { class: 'stats' },
+  p !== null ? h('div', {}, h('small', {}, 'Partenza'), h('strong', {}, eur(p))) : null,
+  h('div', {}, h('small', {}, 'Entrate'), h('strong', {}, eur(tot.e))), h('div', {}, h('small', {}, 'Uscite'), h('strong', {}, eur(tot.u))),
+  h('div', {}, h('small', {}, p !== null ? 'In cassa' : 'Saldo'), h('strong', { class: (p || 0) + tot.s < 0 ? 'neg' : 'pos' }, eur((p || 0) + tot.s)))); };
 function totals(rows) { let e = 0, u = 0; rows.forEach((r) => { if (r.tipo === 'Incasso') e += Number(r.importo) || 0; else u += Number(r.importo) || 0; }); return { e, u, s: e - u }; }
 
 export function homeView() {
@@ -118,7 +124,7 @@ export function homeView() {
     h('div', { class: 'block' }, h('div', { class: 'rel-head' }, h('h2', {}, 'Prossimi appuntamenti'), h('a', { href: '#/calendario' }, 'Calendario →')),
       next.length ? h('div', { class: 'cards' }, next.map(agendaRow)) : h('p', { class: 'muted' }, 'Niente in programma.')),
     h('a', { class: 'block cassa', href: '#/bilancio' }, h('h2', {}, 'Cassa dell\'anno'),
-      h('div', { class: 'stats' }, h('div', {}, h('small', {}, 'Entrate'), h('strong', {}, eur(tot.e))), h('div', {}, h('small', {}, 'Uscite'), h('strong', {}, eur(tot.u))), h('div', {}, h('small', {}, 'Saldo'), h('strong', { class: tot.s < 0 ? 'neg' : 'pos' }, eur(tot.s))))),
+      cassaStats(tot)),
     links.length ? h('div', { class: 'block' }, h('h2', {}, 'Link rapidi'), h('div', { class: 'cards' }, links.map(docLink))) : null);
 }
 
@@ -189,7 +195,8 @@ export function bilancioView() {
       h('button', { class: 'btn ghost', type: 'button', onclick: () => printNode(name, h('div', {}, tableNode(['Sezione', 'Voce', 'Importo'], sumRows()), h('h2', {}, 'Movimenti'), tableNode(['Data', 'Tipo', 'Causale', 'Descrizione', 'Chi', 'Importo'], [...rows].sort(T.movimenti.sort).reverse().map((r) => ({ Data: fmtDate(r.data), Tipo: r.tipo, Causale: ctx.name('causali', r.causale_id), Descrizione: r.descrizione, Chi: r.chi, Importo: Number(r.importo) || 0 }))))) }, '🖨 PDF'),
       h('button', { class: 'btn ghost', type: 'button', onclick: () => exportXlsx(name, [{ name: 'Riepilogo', rows: sumRows() }, { name: 'Movimenti', rows: rowsForExport('movimenti', [...rows].sort(T.movimenti.sort).reverse()) }]) }, '⬇ Excel'))),
     h('div', { class: 'toolbar' }, h('select', { 'aria-label': 'Per chi', onchange: (e) => { st.u = e.target.value; refresh(); } }, h('option', { value: '' }, 'Tutta la comunità R/S'), T.movimenti.fields.find((f) => f.k === 'unita').o.map((x) => h('option', { value: x, selected: st.u === x }, x)))),
-    h('div', { class: 'block cassa' }, h('div', { class: 'stats' }, h('div', {}, h('small', {}, 'Entrate'), h('strong', {}, eur(tot.e))), h('div', {}, h('small', {}, 'Uscite'), h('strong', {}, eur(tot.u))), h('div', {}, h('small', {}, 'Saldo'), h('strong', { class: tot.s < 0 ? 'neg' : 'pos' }, eur(tot.s))))),
+    h('div', { class: 'block cassa' }, st.u ? h('div', { class: 'stats' }, h('div', {}, h('small', {}, 'Entrate'), h('strong', {}, eur(tot.e))), h('div', {}, h('small', {}, 'Uscite'), h('strong', {}, eur(tot.u))), h('div', {}, h('small', {}, 'Saldo'), h('strong', { class: tot.s < 0 ? 'neg' : 'pos' }, eur(tot.s)))) : cassaStats(tot)),
+    S.cassa?.errore ? h('p', { class: 'error' }, 'Foglio CASSA non leggibile: ' + S.cassa.errore) : S.cassa?.url ? h('p', { class: 'muted' }, 'Le voci si sincronizzano col foglio CASSA del Drive (anche quelle scritte a mano lì). ', h('a', { href: S.cassa.url, target: '_blank', rel: 'noopener' }, 'Apri il foglio CASSA →')) : null,
     tbl('Entrate per causale', ent, tot.e), tbl('Uscite per causale', usc, tot.u),
     Object.keys(rimb).length ? h('div', { class: 'block' }, h('h2', {}, 'Da rimborsare'), h('table', { class: 'tbl' }, h('tbody', {}, Object.entries(rimb).map(([k, v]) => h('tr', {}, h('td', {}, k), h('td', { class: 'num' }, eur(v))))))) : null,
     Object.keys(perCampo).length ? h('div', { class: 'block' }, h('h2', {}, 'Per campo o attività'), h('table', { class: 'tbl' }, h('thead', {}, h('tr', {}, ['', 'Entrate', 'Uscite', 'Saldo'].map((x) => h('th', {}, x)))), h('tbody', {}, Object.entries(perCampo).map(([k, v]) => h('tr', {}, h('td', {}, k), h('td', { class: 'num' }, eur(v.e)), h('td', { class: 'num' }, eur(v.u)), h('td', { class: 'num' }, eur(v.e - v.u))))))) : null,

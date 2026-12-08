@@ -106,6 +106,7 @@ export async function boot() {
   if (!S.token) return false;
   const cache = LS.get('scout_cache', null);
   if (cache) load(cache);
+  S.cassa = LS.get('scout_cassa', null);
   try { await sync(); } catch (e) {
     if (!S.token) return false;
     S.user = LS.get('scout_user', null);
@@ -118,6 +119,7 @@ export async function sync() {
   if (DEMO) return;
   const j = await api('getAll');
   load(j.tables); S.user = de('capi', j.user); LS.set('scout_user', S.user);
+  S.cassa = j.cassa || null; LS.set('scout_cassa', S.cassa);
   await seedIfEmpty(); persist();
 }
 function pickYear() {
@@ -142,7 +144,7 @@ export async function listProfiles(codice) { return (await api('profili', { codi
 export async function loginCode(codice, capoId, nuovoNome) { const j = await api('login', { codice, capoId, nuovoNome }); S.token = j.token; LS.set('scout_token', j.token); }
 export function logout() {
   if (!DEMO && S.token) api('logout').catch(() => {});
-  LS.del('scout_token'); LS.del('scout_profile'); LS.del('scout_user'); LS.del('scout_cache'); location.hash = ''; location.reload();
+  LS.del('scout_token'); LS.del('scout_profile'); LS.del('scout_user'); LS.del('scout_cache'); LS.del('scout_cassa'); location.hash = ''; location.reload();
 }
 
 // ---- Lettura ----
